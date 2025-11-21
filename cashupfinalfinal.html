@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Till Helper</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a, #020617);
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1150px;
+      padding: 24px;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      backdrop-filter: blur(16px);
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      letter-spacing: 0.04em;
+    }
+
+    .title-block p {
+      margin: 4px 0 0;
+      color: #9ca3af;
+      font-size: 0.9rem;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #e5e7eb;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #9ca3af;
+    }
+
+    .stat-value {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .stat-small {
+      font-size: 0.78rem;
+      color: #9ca3af;
+    }
+
+    .stat.bad {
+      border-color: #be123c;
+      background: rgba(127, 29, 29, 0.3);
+    }
+
+    .stat.good {
+      border-color: #16a34a;
+      background: rgba(22, 101, 52, 0.3);
+    }
+
+    .stat.warning {
+      border-color: #f59e0b;
+      background: rgba(120, 53, 15, 0.3);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 14px;
+    }
+
+    .denom-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .denom-card {
+      padding: 10px 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 80px;
+    }
+
+    .denom-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .denom-type {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #9ca3af;
+    }
+
+    .denom-value {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .denom-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .count-display {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .btn-group {
+      display: inline-flex;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+    }
+
+    .btn {
+      border: none;
+      padding: 4px 9px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .btn:hover {
+      background: rgba(31, 41, 55, 0.9);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-small {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      cursor: pointer;
+    }
+
+    .btn-small:hover {
+      background: rgba(31, 41, 55, 0.9);
+    }
+
+    .right-panel h3 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+
+    .takings-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px dashed rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.7);
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .note-mins-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      background: rgba(15, 23, 42, 0.7);
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+    }
+
+    .note-mins-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    .note-tag-ok {
+      color: #4ade80;
+      font-size: 0.8rem;
+    }
+
+    .note-tag-low {
+      color: #f97316;
+      font-size: 0.8rem;
+    }
+
+    .bundle-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.7);
+      font-size: 0.8rem;
+    }
+
+    .bundle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .bundle-btn {
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      cursor: pointer;
+    }
+
+    .bundle-btn:hover {
+      background: rgba(31, 41, 55, 0.9);
+    }
+
+    .help-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.7);
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .help-box ul {
+      margin: 6px 0 0;
+      padding-left: 16px;
+    }
+
+    .help-box li {
+      margin-bottom: 2px;
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 12px;
+    }
+
+    .status-text {
+      font-size: 0.85rem;
+      color: #9ca3af;
+    }
+
+    .status-text strong {
+      color: #e5e7eb;
+    }
+
+    .status-text.good {
+      color: #4ade80;
+    }
+
+    .status-text.bad {
+      color: #fca5a5;
+    }
+
+    .input-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.7);
+      font-size: 0.8rem;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .input-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .input-item label {
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    .input-item input {
+      padding: 3px 4px;
+      border-radius: 6px;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      width: 100%;
+    }
+
+    @media (max-width: 880px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .status-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .denom-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .input-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <div class="header-row">
+        <div class="title-block">
+          <h1>Till Helper</h1>
+          <p>Enter your real till counts, balance to a $500 float, then refloat using the safe.</p>
+        </div>
+        <div class="pill">Target Float: $500.00</div>
+      </div>
+
+      <div class="status-grid">
+        <div class="stat" id="stat-total">
+          <div class="stat-label">Till Total</div>
+          <div class="stat-value" id="tillTotalDisplay">$0.00</div>
+          <div class="stat-small">Cash currently in the till</div>
+        </div>
+        <div class="stat" id="stat-takings">
+          <div class="stat-label">Takings Moved</div>
+          <div class="stat-value" id="takingsTotalDisplay">$0.00</div>
+          <div class="stat-small">Frozen after “Finalise Takings”</div>
+        </div>
+        <div class="stat" id="stat-safe">
+          <div class="stat-label">Safe Movement</div>
+          <div class="stat-value" id="safeDisplay">$0.00</div>
+          <div class="stat-small">Net after finalise (+: till → safe, −: safe → till)</div>
+        </div>
+        <div class="stat" id="stat-diff">
+          <div class="stat-label">Difference</div>
+          <div class="stat-value" id="differenceDisplay">$0.00</div>
+          <div class="stat-small">Till total – $500 target</div>
+        </div>
+      </div>
+
+      <div class="layout">
+        <div>
+          <div class="header-row" style="margin-bottom: 8px;">
+            <div class="title-block">
+              <h2 style="margin:0;font-size:1.1rem;">Denominations</h2>
+              <p style="margin-top:2px;font-size:0.8rem;color:#9ca3af;">
+                Phase: <span id="phaseLabel"><strong>Takings</strong> (till ↔ takings)</span><br/>
+                Click <strong>–</strong> to move money, <strong>+</strong> to undo.
+              </p>
+            </div>
+            <button class="btn-small" id="resetRoundBtn">Reset to Entered Counts</button>
+          </div>
+          <div class="denom-grid" id="denomGrid"></div>
+        </div>
+
+        <div class="right-panel">
+          <h3>Live Till Tools</h3>
+
+          <div class="takings-box">
+            <div><strong>Takings so far:</strong> <span id="takingsInline">$0.00</span></div>
+            <div style="margin-top:4px;">
+              <strong>Goal (Phase 1):</strong> Get the till to <strong>$500.00</strong> using – / +.
+            </div>
+            <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span id="phaseHint" style="font-size:0.78rem;color:#9ca3af;">
+                When the till is $500, click Finalise to lock takings and start refloating with the safe.
+              </span>
+              <button class="btn-small" id="finaliseBtn">Finalise Takings</button>
+            </div>
+          </div>
+
+          <div class="note-mins-box">
+            <div><strong>Note minimums:</strong></div>
+            <div class="note-mins-row">
+              <span>$20s value:</span>
+              <span><span id="note20Value">$0.00</span> <span id="note20Tag" class="note-tag-low">(min $200)</span></span>
+            </div>
+            <div class="note-mins-row">
+              <span>$10s value:</span>
+              <span><span id="note10Value">$0.00</span> <span id="note10Tag" class="note-tag-low">(min $100)</span></span>
+            </div>
+            <div class="note-mins-row">
+              <span>$5s value:</span>
+              <span><span id="note5Value">$0.00</span> <span id="note5Tag" class="note-tag-low">(min $60)</span></span>
+            </div>
+          </div>
+
+          <div class="bundle-box">
+            <strong>Refloat: Safe Bundles (no breaking rolls)</strong>
+            <div class="bundle-row">
+              <button class="bundle-btn" id="bundle-2">$25 roll of $2</button>
+              <button class="bundle-btn" id="bundle-1">$10 roll of $1</button>
+              <button class="bundle-btn" id="bundle-50c">$10 roll of 50c</button>
+              <button class="bundle-btn" id="bundle-5c">$10 bundle of 5c</button>
+              <button class="bundle-btn" id="bundle-5c2">$2 roll of 5c</button>
+              <button class="bundle-btn" id="bundle-20c4">$4 roll of 20c</button>
+              <button class="bundle-btn" id="bundle-10c4">$4 roll of 10c</button>
+            </div>
+            <div style="margin-top:6px;">
+              After <em>Finalise Takings</em>, these represent pulling money out of the safe into the till (safe goes negative by the roll value).
+            </div>
+          </div>
+
+          <div class="bundle-box" style="margin-top:8px;">
+            <strong>Refloat: Safe Notes (loose cash bucket)</strong>
+            <div class="bundle-row">
+              <button class="bundle-btn" id="safe-50">+$50 note from safe</button>
+              <button class="bundle-btn" id="safe-20">+$20 note from safe</button>
+              <button class="bundle-btn" id="safe-10">+$10 note from safe</button>
+              <button class="bundle-btn" id="safe-5">+$5 note from safe</button>
+            </div>
+            <div style="margin-top:6px;">
+              After finalise, these also make the safe go negative until you put notes back into the safe using – on those denominations.
+            </div>
+          </div>
+
+          <div class="input-box">
+            <strong>Enter your real till counts</strong>
+            <div style="margin-top:4px;font-size:0.78rem;color:#9ca3af;">
+              Count your till like normal, type how many of each you have, then click “Set Till From These Counts”.
+            </div>
+            <div class="input-grid">
+              <div class="input-item">
+                <label>$50 notes</label>
+                <input id="input-50" type="number" min="0" value="0" />
+              </div>
+              <div class="input-item">
+                <label>$20 notes</label>
+                <input id="input-20" type="number" min="0" value="0" />
+              </div>
+              <div class="input-item">
+                <label>$10 notes</label>
+                <input id="input-10" type="number" min="0" value="0" />
+              </div>
+              <div class="input-item">
+                <label>$5 notes</label>
+                <input id="input-5" type="number" min="0" value="0" />
+              </div>
+              <div class="input-item">
+                <label>$2 coins</label>
+                <input id="input-2" type="number" min="0" value="0" />
+              </div>
+              <div class="input-item">
+                <label>$1 coins</label>
+                <input id="input-1" type="number" min="0" value="0" />
+              </div>
+              <div class="input-item">
+                <label>50c coins</label>
+                <input id="input-0.5" type="number" min="0" value="0" />
+              </div>
+              <div class="input-item">
+                <label>20c coins</label>
+                <input id="input-0.2" type="number" min="0" value="0" />
+              </div>
+              <div class="input-item">
+                <label>10c coins</label>
+                <input id="input-0.1" type="number" min="0" value="0" />
+              </div>
+              <div class="input-item">
+                <label>5c coins</label>
+                <input id="input-0.05" type="number" min="0" value="0" />
+              </div>
+            </div>
+            <div style="margin-top:6px;display:flex;justify-content:space-between;gap:8px;align-items:center;">
+              <button class="btn-small" id="applyInputsBtn">Set Till From These Counts</button>
+              <span style="font-size:0.75rem;color:#9ca3af;">Tip: Do this right after you count the till.</span>
+            </div>
+          </div>
+
+          <div class="help-box">
+            <strong>How to use on shift:</strong>
+            <ul>
+              <li>Phase 1 – Takings: enter counts, then use – to move money to takings until till = $500.</li>
+              <li>Click <strong>Finalise Takings</strong> (locks takings, safe starts at $0).</li>
+              <li>Phase 2 – Refloat: use rolls / safe notes to pull from safe (safe goes negative).</li>
+              <li>Use – on notes/coins to put money from till back into safe (safe moves back toward $0).</li>
+              <li>Keep till at $500 and make sure $20s ≥ $200, $10s ≥ $100, $5s ≥ $60.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-row">
+        <div id="statusText" class="status-text">
+          Phase 1: Enter counts and adjust until the till equals <strong>$500.00</strong>, then finalise takings.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FLOAT_TARGET = 500;
+
+    const DENOMS = [
+      { id: "50", label: "$50", value: 50, type: "note" },
+      { id: "20", label: "$20", value: 20, type: "note" },
+      { id: "10", label: "$10", value: 10, type: "note" },
+      { id: "5", label: "$5", value: 5, type: "note" },
+      { id: "2", label: "$2", value: 2, type: "coin" },
+      { id: "1", label: "$1", value: 1, type: "coin" },
+      { id: "0.5", label: "50c", value: 0.5, type: "coin" },
+      { id: "0.2", label: "20c", value: 0.2, type: "coin" },
+      { id: "0.1", label: "10c", value: 0.1, type: "coin" },
+      { id: "0.05", label: "5c", value: 0.05, type: "coin" }
+    ];
+
+    let currentTill = {};
+    let startingTill = {};
+    let takings = {};
+    let takingsFinalised = false;
+    let safeDelta = 0; // net movement with the safe after finalise (positive = till→safe, negative = safe→till)
+
+    const denomGridEl = document.getElementById("denomGrid");
+    const tillTotalDisplay = document.getElementById("tillTotalDisplay");
+    const takingsTotalDisplay = document.getElementById("takingsTotalDisplay");
+    const takingsInline = document.getElementById("takingsInline");
+    const differenceDisplay = document.getElementById("differenceDisplay");
+    const safeDisplay = document.getElementById("safeDisplay");
+    const statusText = document.getElementById("statusText");
+    const phaseLabel = document.getElementById("phaseLabel");
+    const phaseHint = document.getElementById("phaseHint");
+    const finaliseBtn = document.getElementById("finaliseBtn");
+
+    const statTotal = document.getElementById("stat-total");
+    const statDiff = document.getElementById("stat-diff");
+    const statSafe = document.getElementById("stat-safe");
+
+    const note20ValueEl = document.getElementById("note20Value");
+    const note10ValueEl = document.getElementById("note10Value");
+    const note5ValueEl = document.getElementById("note5Value");
+    const note20TagEl = document.getElementById("note20Tag");
+    const note10TagEl = document.getElementById("note10Tag");
+    const note5TagEl = document.getElementById("note5Tag");
+
+    const denomMap = {};
+    DENOMS.forEach(d => (denomMap[d.id] = d));
+
+    function cloneCounts(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function calculateTotal(counts) {
+      let sum = 0;
+      for (const d of DENOMS) {
+        const c = counts[d.id] || 0;
+        sum += c * d.value;
+      }
+      return Math.round(sum * 100) / 100;
+    }
+
+    function formatMoney(amount) {
+      return "$" + amount.toFixed(2);
+    }
+
+    function buildDenomCards() {
+      denomGridEl.innerHTML = "";
+      for (const denom of DENOMS) {
+        const card = document.createElement("div");
+        card.className = "denom-card";
+        card.dataset.denomId = denom.id;
+
+        const top = document.createElement("div");
+        const label = document.createElement("div");
+        label.className = "denom-label";
+        label.textContent = denom.label;
+
+        const type = document.createElement("div");
+        type.className = "denom-type";
+        type.textContent = denom.type === "note" ? "Note" : "Coin";
+
+        const valueInfo = document.createElement("div");
+        valueInfo.className = "denom-value";
+        valueInfo.textContent = `Value: $${denom.value.toFixed(2)}`;
+
+        top.appendChild(label);
+        top.appendChild(type);
+        top.appendChild(valueInfo);
+
+        const bottom = document.createElement("div");
+        bottom.className = "denom-footer";
+
+        const count = document.createElement("div");
+        count.className = "count-display";
+        count.id = `count-${denom.id}`;
+        count.textContent = "x 0";
+
+        const btnGroup = document.createElement("div");
+        btnGroup.className = "btn-group";
+
+        const btnMinus = document.createElement("button");
+        btnMinus.className = "btn";
+        btnMinus.textContent = "–";
+        btnMinus.title = "Move one";
+
+        const btnPlus = document.createElement("button");
+        btnPlus.className = "btn";
+        btnPlus.textContent = "+";
+        btnPlus.title = "Undo move";
+
+        btnMinus.addEventListener("click", () => adjustDenom(denom.id, -1));
+        btnPlus.addEventListener("click", () => adjustDenom(denom.id, +1));
+
+        btnGroup.appendChild(btnMinus);
+        btnGroup.appendChild(btnPlus);
+
+        bottom.appendChild(count);
+        bottom.appendChild(btnGroup);
+
+        card.appendChild(top);
+        card.appendChild(bottom);
+
+        denomGridEl.appendChild(card);
+      }
+    }
+
+    function resetTakingsObject() {
+      takings = {};
+      for (const d of DENOMS) {
+        takings[d.id] = 0;
+      }
+    }
+
+    // direction: -1 = move out of till; +1 = undo (move back into till)
+    function adjustDenom(denomId, direction) {
+      const denom = denomMap[denomId];
+      if (!denom) return;
+
+      if (!takingsFinalised) {
+        // Phase 1: till <-> takings
+        if (direction === -1) {
+          if ((currentTill[denomId] || 0) <= 0) return;
+          currentTill[denomId] -= 1;
+          takings[denomId] += 1;
+        } else {
+          if ((takings[denomId] || 0) <= 0) return;
+          takings[denomId] -= 1;
+          currentTill[denomId] += 1;
+        }
+      } else {
+        // Phase 2: till <-> safe
+        if (direction === -1) {
+          // move one unit FROM till TO safe
+          if ((currentTill[denomId] || 0) <= 0) return;
+          currentTill[denomId] -= 1;
+          safeDelta += denom.value; // safe gains this amount
+        } else {
+          // move one unit FROM safe back TO till (undo)
+          currentTill[denomId] += 1;
+          safeDelta -= denom.value; // safe loses this amount
+        }
+      }
+      updateUI();
+    }
+
+    function noteMinimumsMet() {
+      const v20 = (currentTill["20"] || 0) * 20;
+      const v10 = (currentTill["10"] || 0) * 10;
+      const v5 = (currentTill["5"] || 0) * 5;
+      return v20 >= 200 && v10 >= 100 && v5 >= 60;
+    }
+
+    function updateNoteMinimumsUI() {
+      const v20 = (currentTill["20"] || 0) * 20;
+      const v10 = (currentTill["10"] || 0) * 10;
+      const v5 = (currentTill["5"] || 0) * 5;
+
+      note20ValueEl.textContent = formatMoney(v20);
+      note10ValueEl.textContent = formatMoney(v10);
+      note5ValueEl.textContent = formatMoney(v5);
+
+      function setTag(el, ok, minText) {
+        if (ok) {
+          el.textContent = `(min ${minText})`;
+          el.classList.remove("note-tag-low");
+          el.classList.add("note-tag-ok");
+        } else {
+          el.textContent = `(min ${minText})`;
+          el.classList.remove("note-tag-ok");
+          el.classList.add("note-tag-low");
+        }
+      }
+
+      setTag(note20TagEl, v20 >= 200, "$200");
+      setTag(note10TagEl, v10 >= 100, "$100");
+      setTag(note5TagEl, v5 >= 60, "$60");
+    }
+
+    function updatePhaseUI() {
+      if (!takingsFinalised) {
+        phaseLabel.innerHTML = "<strong>Takings</strong> (till ↔ takings)";
+        phaseHint.textContent =
+          "When the till is $500, click Finalise to lock takings and start refloating with the safe.";
+        finaliseBtn.disabled = false;
+      } else {
+        phaseLabel.innerHTML = "<strong>Refloat / Safe</strong> (till ↔ safe)";
+        phaseHint.textContent =
+          "Takings are locked. Use bundles / safe notes and – on notes to move money between till and safe.";
+        finaliseBtn.disabled = true;
+      }
+    }
+
+    function updateUI() {
+      for (const d of DENOMS) {
+        const el = document.getElementById(`count-${d.id}`);
+        if (el) el.textContent = `x ${currentTill[d.id] || 0}`;
+      }
+
+      const tillTotal = calculateTotal(currentTill);
+      const takingsTotal = calculateTotal(takings);
+      const diff = Math.round((tillTotal - FLOAT_TARGET) * 100) / 100;
+      const minsOk = noteMinimumsMet();
+
+      tillTotalDisplay.textContent = formatMoney(tillTotal);
+      takingsTotalDisplay.textContent = formatMoney(takingsTotal);
+      takingsInline.textContent = formatMoney(takingsTotal);
+      differenceDisplay.textContent = formatMoney(diff);
+      safeDisplay.textContent = formatMoney(safeDelta);
+
+      updateNoteMinimumsUI();
+      updatePhaseUI();
+
+      statTotal.classList.remove("good", "bad", "warning");
+      statDiff.classList.remove("good", "bad", "warning");
+      statSafe.classList.remove("good", "bad", "warning");
+      statusText.classList.remove("good", "bad");
+
+      // Safe card colouring
+      if (takingsFinalised) {
+        if (safeDelta === 0) {
+          statSafe.classList.add("good");
+        } else {
+          statSafe.classList.add("warning");
+        }
+      }
+
+      if (!takingsFinalised) {
+        // Phase 1 messaging
+        if (diff === 0) {
+          statTotal.classList.add("good");
+          statDiff.classList.add("good");
+          statusText.classList.add("good");
+          statusText.innerHTML =
+            "The till is at <strong>$500.00</strong>. If you’re happy with takings, click <strong>Finalise Takings</strong> to lock it and start refloating with the safe.";
+        } else if (diff < 0) {
+          statTotal.classList.add("bad");
+          statDiff.classList.add("bad");
+          statusText.classList.add("bad");
+          statusText.innerHTML = `You’ve taken too much. Till is <strong>${formatMoney(
+            -diff
+          )}</strong> under $500. Use + buttons to undo takings.`;
+        } else {
+          statTotal.classList.add("warning");
+          statDiff.classList.add("warning");
+          statusText.innerHTML = `You still need to move <strong>${formatMoney(
+            diff
+          )}</strong> out of the till into takings to reach $500.`;
+        }
+      } else {
+        // Phase 2 messaging
+        if (diff === 0 && minsOk && safeDelta === 0) {
+          statTotal.classList.add("good");
+          statDiff.classList.add("good");
+          statSafe.classList.add("good");
+          statusText.classList.add("good");
+          statusText.innerHTML =
+            "Perfect! Till is <strong>$500.00</strong>, note minimums are met, and the safe movement is back to <strong>$0.00</strong>.";
+        } else if (diff !== 0) {
+          statTotal.classList.add("warning");
+          statDiff.classList.add("warning");
+          statusText.innerHTML = `In refloat phase. Till should stay at <strong>$500.00</strong>. It is currently ${diff > 0 ? "over" : "under"} by <strong>${formatMoney(
+            Math.abs(diff)
+          )}</strong>. Adjust using – / + carefully.`;
+        } else if (!minsOk) {
+          statTotal.classList.add("good");
+          statDiff.classList.add("good");
+          statusText.innerHTML =
+            "Till is at <strong>$500.00</strong>, but note minimums aren’t all green. Use safe bundles/notes and – on notes to fix denominations without changing the total or safe net incorrectly.";
+        } else if (safeDelta !== 0) {
+          statTotal.classList.add("good");
+          statDiff.classList.add("good");
+          statSafe.classList.add("warning");
+          statusText.innerHTML =
+            "Till is at <strong>$500.00</strong> and note minimums are okay, but the safe movement isn’t back to <strong>$0.00</strong> yet. Finish swapping until safe is balanced.";
+        }
+      }
+    }
+
+    function resetToStarting() {
+      currentTill = cloneCounts(startingTill);
+      resetTakingsObject();
+      takingsFinalised = false;
+      safeDelta = 0;
+      updateUI();
+    }
+
+    function applyInputs() {
+      const counts = {};
+      for (const d of DENOMS) {
+        const input = document.getElementById(`input-${d.id}`);
+        if (!input) continue;
+        const val = parseInt(input.value, 10);
+        counts[d.id] = isNaN(val) || val < 0 ? 0 : val;
+      }
+      startingTill = counts;
+      currentTill = cloneCounts(startingTill);
+      resetTakingsObject();
+      takingsFinalised = false;
+      safeDelta = 0;
+      updateUI();
+    }
+
+    function addBundle(type) {
+      // Only track safe once takings are finalised
+      if (type === "2") {
+        // $25 roll of $2 (see venue-specific bundling)
+        currentTill["2"] = (currentTill["2"] || 0) + 13; // 13 × $2 = $26 (if you want to tweak this, tell me your exact roll)
+        if (takingsFinalised) safeDelta -= 26;
+      } else if (type === "1") {
+        currentTill["1"] = (currentTill["1"] || 0) + 10; // $10 roll of $1
+        if (takingsFinalised) safeDelta -= 10;
+      } else if (type === "50c") {
+        currentTill["0.5"] = (currentTill["0.5"] || 0) + 20; // $10 roll of 50c
+        if (takingsFinalised) safeDelta -= 10;
+      } else if (type === "5c") {
+        currentTill["0.05"] = (currentTill["0.05"] || 0) + 200; // $10 bundle of 5c
+        if (takingsFinalised) safeDelta -= 10;
+      } else if (type === "5c2") {
+        currentTill["0.05"] = (currentTill["0.05"] || 0) + 40; // $2 roll of 5c
+        if (takingsFinalised) safeDelta -= 2;
+      } else if (type === "20c4") {
+        currentTill["0.2"] = (currentTill["0.2"] || 0) + 20; // $4 roll of 20c
+        if (takingsFinalised) safeDelta -= 4;
+      } else if (type === "10c4") {
+        currentTill["0.1"] = (currentTill["0.1"] || 0) + 40; // $4 roll of 10c
+        if (takingsFinalised) safeDelta -= 4;
+      }
+      updateUI();
+    }
+
+    function addSafeNote(denomId) {
+      const denom = denomMap[denomId];
+      if (!denom) return;
+      currentTill[denomId] = (currentTill[denomId] || 0) + 1;
+      if (takingsFinalised) {
+        // pulling a note from safe into till
+        safeDelta -= denom.value;
+      }
+      updateUI();
+    }
+
+    function finaliseTakings() {
+      const tillTotal = calculateTotal(currentTill);
+      if (Math.abs(tillTotal - FLOAT_TARGET) > 0.009) {
+        alert("You can only finalise takings when the till total equals $500.00.");
+        return;
+      }
+      takingsFinalised = true;
+      safeDelta = 0; // start safe tracking from zero at the moment of finalise
+      updateUI();
+    }
+
+    // Init
+    buildDenomCards();
+    resetTakingsObject();
+    startingTill = {};
+    for (const d of DENOMS) startingTill[d.id] = 0;
+    currentTill = cloneCounts(startingTill);
+    updateUI();
+
+    document.getElementById("resetRoundBtn").addEventListener("click", resetToStarting);
+    document.getElementById("applyInputsBtn").addEventListener("click", applyInputs);
+
+    document.getElementById("bundle-2").addEventListener("click", () => addBundle("2"));
+    document.getElementById("bundle-1").addEventListener("click", () => addBundle("1"));
+    document.getElementById("bundle-50c").addEventListener("click", () => addBundle("50c"));
+    document.getElementById("bundle-5c").addEventListener("click", () => addBundle("5c"));
+    document.getElementById("bundle-5c2").addEventListener("click", () => addBundle("5c2"));
+    document.getElementById("bundle-20c4").addEventListener("click", () => addBundle("20c4"));
+    document.getElementById("bundle-10c4").addEventListener("click", () => addBundle("10c4"));
+
+    document.getElementById("safe-50").addEventListener("click", () => addSafeNote("50"));
+    document.getElementById("safe-20").addEventListener("click", () => addSafeNote("20"));
+    document.getElementById("safe-10").addEventListener("click", () => addSafeNote("10"));
+    document.getElementById("safe-5").addEventListener("click", () => addSafeNote("5"));
+
+    finaliseBtn.addEventListener("click", finaliseTakings);
+  </script>
+</body>
+</html>
